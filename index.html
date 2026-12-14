@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sukoon</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#e6f4ec;color:#173d2a;margin:0;padding-bottom:80px;transition:background .3s,color .3s}
+.wrap{max-width:480px;margin:auto}
+.top{position:sticky;top:0;background:#f2faf5;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:10;border-bottom:1px solid #cdeeda}
+.iconBtn{background:#d3ecdd;color:#173d2a;border:0;border-radius:10px;padding:9px 12px;cursor:pointer;font-size:16px}
+.screen{display:none;padding:18px}.screen.active{display:block}
+.sub{color:#5f8570}
+input[type=text]{width:100%;padding:14px 18px;border-radius:24px;border:1px solid #cdeeda;background:#fff;color:#173d2a;font-size:15px}
+.stats{display:flex;gap:10px;margin:14px 0}.stat{flex:1;background:#fff;border-radius:14px;padding:12px;text-align:center;font-size:13px;line-height:1.5;box-shadow:0 2px 10px rgba(31,122,79,.08)}
+.quote{background:linear-gradient(135deg,#4cb583,#2e9e6b);color:#fff;border-radius:16px;padding:18px;margin:14px 0}
+.row{width:100%;text-align:left;background:#fff;color:#173d2a;border:0;border-radius:16px;padding:17px;margin:9px 0;cursor:pointer;font-size:16px;box-shadow:0 2px 10px rgba(31,122,79,.08)}
+.row small{display:block;color:#5f8570;margin-top:5px;font-size:13px}
+.primary{width:100%;background:#2e9e6b;color:#fff;border:0;border-radius:14px;padding:16px;font-weight:bold;cursor:pointer;margin:10px 0;font-size:15px}
+.pink{width:100%;background:#ec5aa8;color:#fff;border:0;border-radius:14px;padding:16px;font-weight:bold;cursor:pointer;margin:10px 0;font-size:15px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{background:#d3ecdd;color:#173d2a;border:0;border-radius:20px;padding:10px 14px;cursor:pointer}
+.drawer{position:fixed;top:0;left:-305px;width:295px;height:100%;background:#f2faf5;z-index:30;padding:20px;transition:.3s;overflow:auto}
+.drawer.open{left:0}.overlay{display:none;position:fixed;inset:0;background:rgba(23,61,42,.35);z-index:25}.overlay.show{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sound{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(31,122,79,.08)}.sound .emoji{font-size:34px;margin-bottom:8px}
+.sound button{width:100%;background:#2e9e6b;color:#fff;border:0;border-radius:20px;padding:11px;font-weight:bold;cursor:pointer;margin-top:10px}
+.status{color:#5f8570;font-size:13px}.playing{color:#1d9e62;font-weight:bold;font-size:13px}
+.card{background:#fff;border-radius:16px;padding:17px;margin:12px 0;box-shadow:0 2px 10px rgba(31,122,79,.08)}
+.controls{display:flex;gap:10px}.controls button{flex:1;background:#2e9e6b;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:bold;cursor:pointer}
+.vol{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:8px 16px}
+.vol button{background:none;border:0;color:#173d2a;font-size:24px;cursor:pointer;padding:8px}
+.timerBtn{background:#d3ecdd;color:#173d2a;border:0;border-radius:18px;padding:9px 13px;cursor:pointer;margin:3px}
+.timerBtn.selected{background:#2e9e6b;color:#fff;font-weight:bold}
+textarea{width:100%;height:120px;background:#fff;color:#173d2a;border:1px solid #cdeeda;border-radius:16px;padding:15px;font-family:inherit;font-size:15px}
+.private{background:#dcf5e7;border-radius:14px;padding:16px;margin:14px 0;line-height:1.6}.private b{color:#1d9e62}
+.arabic{font-size:21px;line-height:2;text-align:right;direction:rtl}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#f2faf5;display:flex;justify-content:space-around;padding:10px;z-index:10;border-top:1px solid #cdeeda}
+.bottom button{background:none;border:0;color:#173d2a;cursor:pointer;font-size:12px;line-height:1.5}
+.helpFloat{position:fixed;right:18px;bottom:94px;width:48px;height:48px;border-radius:50%;background:#2e9e6b;color:#fff;border:0;font-size:22px;cursor:pointer;z-index:11}
+.moodBtn{width:100%;background:#fff;color:#173d2a;border:0;border-radius:14px;padding:15px;margin:6px 0;cursor:pointer;font-size:16px;text-align:left;box-shadow:0 2px 10px rgba(31,122,79,.08)}
+.chatBox{background:#f2faf5;border:1px solid #cdeeda;border-radius:16px;padding:14px;height:380px;overflow-y:auto;margin:12px 0}
+.bubble{max-width:80%;padding:12px 15px;border-radius:18px;margin:8px 0;line-height:1.5;clear:both}
+.buddyBubble{background:#fff;float:left;border-bottom-left-radius:4px;box-shadow:0 2px 8px rgba(31,122,79,.1)}
+.myBubble{background:#2e9e6b;color:#fff;float:right;border-bottom-right-radius:4px}
+.chatInput{display:flex;gap:8px}.chatInput input{flex:1}
+.chatInput button{background:#2e9e6b;color:#fff;border:0;border-radius:24px;padding:0 20px;font-weight:bold;cursor:pointer}
+
+/* Night Calm Mode - dark version of the same green */
+body.night{background:#0f2a1f;color:#e6f5ec}
+body.night .top,body.night .drawer,body.night .bottom{background:#143325;border-color:#1f4a36}
+body.night .iconBtn,body.night .chip,body.night .timerBtn{background:#1f4a36;color:#e6f5ec}
+body.night .sub,body.night .row small,body.night .status{color:#a8d5bc}
+body.night input[type=text],body.night textarea{background:#1a3d2c;color:#e6f5ec;border-color:#2a5c44}
+body.night .stat,body.night .row,body.night .sound,body.night .card,body.night .vol,body.night .moodBtn{background:#1a3d2c;color:#e6f5ec;box-shadow:none}
+body.night .quote{background:linear-gradient(135deg,#2e7d5b,#1f5c40)}
+body.night .primary,body.night .sound button,body.night .controls button,body.night .helpFloat,body.night .chatInput button,body.night .timerBtn.selected{background:#35a06f;color:#fff}
+body.night .private{background:#17402c}body.night .private b{color:#5eeaa0}
+body.night .bottom button,body.night .vol button{color:#e6f5ec}
+body.night .chatBox{background:#122e21;border-color:#1f4a36}
+body.night .buddyBubble{background:#1f4a36;color:#e6f5ec;box-shadow:none}
+body.night .myBubble{background:#35a06f;color:#fff}
+body.night .playing{color:#5eeaa0}
+</style></head><body>
+<div class="wrap">
+<div class="top">
+<div><button class="iconBtn" onclick="toggleMenu()">☰</button> <b>🌙 Sukoon</b></div>
+<div><button class="iconBtn" onclick="go('settings')">⚙️</button> <button class="iconBtn" onclick="go('help')">❓</button></div>
+</div>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<div class="drawer" id="drawer">
+<h3>Menu / All features</h3><p class="sub">Other app sections</p>
+<button class="row" onclick="nightCalm()">🌙 <b>Night Calm Mode</b><small>Dark green night theme, no sound</small></button>
+<button class="row" onclick="go('quran')">📖 <b>Quran - Sukoon</b><small>Basic surahs and Ayat al-Kursi</small></button>
+<button class="row" onclick="go('buddy')">👥 <b>Anonymous Buddy</b><small>Talk without judgement</small></button>
+<button class="row" onclick="go('mood')">💚 <b>Mood Check-in</b><small>How do you feel?</small></button>
+<button class="row" onclick="go('journal')">🔐 <b>My Journal</b><small>Private reflections</small></button>
+<button class="row" onclick="go('calm')">🎵 <b>Calm Sounds</b><small>Rain, Ocean, Forest and more</small></button>
+<button class="row" onclick="go('settings')">⚙️ <b>Settings</b><small>Sound, display and privacy</small></button>
+<button class="row" onclick="go('help')">❓ <b>Help & Guide</b><small>Learn how Sukoon works</small></button>
+</div>
+
+<div class="screen active" id="home">
+<h2>Assalamualaikum 🌙</h2><p class="sub">How are you feeling today?</p>
+<input type="text" placeholder="🔍 Search calm, sleep, mood..." onkeydown="if(event.key==='Enter')searchApp(this.value)">
+<div class="stats"><div class="stat">🔥<br>7 day streak</div><div class="stat">⏰<br>42m calm</div><div class="stat">👥<br>12 buddies</div></div>
+<div class="quote"><b>✨ DAILY QUOTE</b><p>Take one breath at a time.</p></div>
+<button class="row" onclick="go('mood')">💚 <b>Check in my mood</b><small>How are you feeling?</small></button>
+<button class="row" onclick="go('calm')">🌙 <b>Calm down now</b><small>Start a calm session</small></button>
+<button class="row" onclick="go('buddy')">👥 <b>Talk to someone</b><small>Open Buddy Circle</small></button>
+<h3>More from Sukoon</h3><p class="sub">Help and calming shortcuts</p>
+<button class="row" onclick="go('settings')">⚙️ <b>Settings</b><small>Sound, display and privacy</small></button>
+<button class="row" onclick="go('help')">❓ <b>Help & Guide</b><small>Learn how Sukoon works</small></button>
+<h3>Sukoon Sounds Preview</h3>
+<div class="chips">
+<button class="chip" onclick="preview(0)">🌧️ Rain</button>
+<button class="chip" onclick="preview(1)">🌊 Ocean</button>
+<button class="chip" onclick="go('quran')">📖 Quran</button>
+<button class="chip" onclick="preview(2)">🌲 Forest</button>
+<button class="chip" onclick="preview(6)">🎹 Piano</button>
+<button class="chip" onclick="preview(7)">💧 Waterfall</button>
+</div>
+<button class="primary" onclick="go('calm')">▶️ Start Calm Session</button>
+</div>
+
+<div class="screen" id="mood"><h2>Mood Check-in 💚</h2><p class="sub">How do you feel right now?</p>
+<button class="moodBtn" onclick="setMood('Happy')">😊 Happy</button>
+<button class="moodBtn" onclick="setMood('Sad')">😢 Sad</button>
+<button class="moodBtn" onclick="setMood('Anxious')">😰 Anxious</button>
+<button class="moodBtn" onclick="setMood('Calm')">😌 Calm</button>
+<div class="card" id="moodResult" style="display:none">
+<p id="moodText"></p><p class="arabic" id="moodAyat"></p><p id="moodEnglish"></p>
+<p><i id="moodQuote"></i></p></div></div>
+
+<div class="screen" id="calm"><h2>Calm Sounds 🎵</h2><p class="sub">Choose a sound to listen to</p>
+<div class="grid" id="soundGrid"></div>
+<h3>Now Playing 🎧</h3><p class="sub">Clear controls for every sound</p>
+<div class="card"><b id="nowName">🌧️ Rain</b><p id="nowStatus" class="status">Status: Stopped</p></div>
+<h3>Playback controls</h3>
+<div class="controls"><button onclick="resumeSound()">▶️ PLAY</button><button onclick="pauseSound()">⏸️ PAUSE</button><button onclick="stopSound()">⏹️ STOP</button></div>
+<h3>Volume</h3>
+<div class="vol"><button onclick="changeVol(-5)">−</button><b id="volText">65%</b><button onclick="changeVol(5)">+</button></div>
+<button class="pink" onclick="stopSound()">⏹️ STOP ALL SOUNDS</button>
+<h3>Sleep Timer</h3>
+<div id="timerBtns"></div><p id="timerText" style="color:#1d9e62"></p>
+</div>
+
+<div class="screen" id="journal"><h2>My Journal 📖</h2><p class="sub">A private space for your thoughts</p>
+<div class="private">🔐 <b>YOUR JOURNAL IS PRIVATE</b><br>Only you can see your entries.</div>
+<textarea id="entry" placeholder="Write what is on your mind..."></textarea>
+<button class="pink" onclick="saveEntry()">💾 SAVE ENTRY</button>
+<p id="msg" style="color:#1d9e62"></p><h3>PAST ENTRIES</h3><div id="past"></div></div>
+
+<div class="screen" id="quran"><h2>Quran - Sukoon 📖</h2><p class="sub">Basic surahs for daily peace</p>
+<div class="card"><b>Surah Al-Fatiha</b>
+<p class="arabic">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ۝</p>
+<p>All praise is for Allah, Lord of the worlds, the Most Merciful, Master of the Day of Judgement.</p></div>
+<div class="card"><b>Ayat al-Kursi (2:255)</b>
+<p class="arabic">اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ</p>
+<p>Allah, there is no god but Him, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him.</p></div>
+<div class="card"><b>Surah Al-Ikhlas</b>
+<p class="arabic">قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ۝</p>
+<p>Say, He is Allah, the One. Allah, the Eternal Refuge.</p></div>
+<div class="card"><b>Surah Al-Falaq</b>
+<p class="arabic">قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ۝</p>
+<p>Say, I seek refuge in the Lord of the daybreak.</p></div>
+<div class="card"><b>Surah An-Nas</b>
+<p class="arabic">قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ ۝</p>
+<p>Say, I seek refuge in the Lord of mankind.</p></div>
+</div>
+
+<div class="screen" id="buddy"><h2>Anonymous Buddy 👥</h2>
+<p class="sub">Talk without judgement. Your name will not be shown.</p>
+<div class="chatBox" id="chatBox"></div>
+<div class="chips" style="margin-bottom:10px">
+<button class="chip" onclick="quickChat('I feel sad today')">😢 I feel sad</button>
+<button class="chip" onclick="quickChat('I am feeling anxious')">😰 I am anxious</button>
+<button class="chip" onclick="quickChat('I cannot sleep')">🌙 I cannot sleep</button>
+<button class="chip" onclick="quickChat('I just want to talk')">💬 Just talk</button>
+</div>
+<div class="chatInput">
+<input type="text" id="chatText" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendChat()">
+<button onclick="sendChat()">Send</button>
+</div></div>
+
+<div class="screen" id="settings"><h2>Settings ⚙️</h2><p class="sub">Sound, display and privacy</p>
+<button class="row" onclick="nightCalm()">🌙 <b>Night Calm Mode</b><small>Dark green night theme, no sound</small></button>
+<button class="row" onclick="document.body.classList.remove('night')">☀️ <b>Normal Display</b><small>Light green theme</small></button>
+<div class="card"><b>Volume</b><div class="vol"><button onclick="changeVol(-5)">−</button><b class="volMirror">65%</b><button onclick="changeVol(5)">+</button></div></div>
+<button class="row" onclick="if(confirm('Clear your journal?')){entries=[];localStorage.removeItem('entries');drawEntries();settingMsg.innerText='Journal cleared.'}">🔐 <b>Clear My Journal</b><small>Privacy</small></button>
+<p id="settingMsg" style="color:#1d9e62"></p></div>
+
+<div class="screen" id="help"><h2>Help & Guide ❓</h2><p class="sub">Learn how Sukoon works</p>
+<div class="card">1. Use the ☰ menu to find all features.<br><br>2. Night Calm Mode changes to a dark green night theme, with no sound.<br><br>3. Chat with your Anonymous Buddy, just like a normal conversation.<br><br>4. Read basic surahs and Ayat al-Kursi in Quran - Sukoon.<br><br>5. Tap PLAY on any calm sound. Use PAUSE or STOP anytime.<br><br>6. Your journal is private and saved only on your device.</div></div>
+</div>
+
+<button class="helpFloat" onclick="go('help')">?</button>
+<div class="bottom">
+<button onclick="go('home')">🏠<br>Home</button><button onclick="go('calm')">🌙<br>Calm</button>
+<button onclick="go('quran')">📖<br>Quran</button><button onclick="go('buddy')">👥<br>Buddy</button>
+<button onclick="go('settings')">👤<br>Profile</button></div>
+
+<script>
+let ctx,source,gain,lfo,current=0,volume=65,timerInt,timerEnd;
+const sounds=[
+{name:'Rain',emoji:'🌧️',type:'noise',freq:1200},{name:'Ocean Waves',emoji:'🌊',type:'ocean',freq:500},
+{name:'Forest Birds',emoji:'🌲',type:'tone',freq:880},{name:'Fireplace',emoji:'🔥',type:'noise',freq:400},
+{name:'Soft Thunder',emoji:'⛈️',type:'ocean',freq:250},{name:'Night Crickets',emoji:'🦗',type:'tone',freq:4200},
+{name:'Soft Piano',emoji:'🎹',type:'tone',freq:330},{name:'Waterfall',emoji:'💧',type:'noise',freq:1600}];
+soundGrid.innerHTML=sounds.map((s,i)=>`<div class="sound"><div class="emoji">${s.emoji}</div><b>${s.name}</b>
+<button onclick="playSound(${i})">▶️ PLAY</button><p class="status" id="st${i}">Status: Stopped</p></div>`).join('');
+timerBtns.innerHTML=[10,20,30,0].map(m=>`<button class="timerBtn ${m===20?'selected':''}" onclick="setTimer(${m},this)">${m?m+' min':'No Timer'}</button>`).join('');
+
+function toggleMenu(){drawer.classList.toggle('open');overlay.classList.toggle('show')}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');drawer.classList.remove('open');overlay.classList.remove('show');scrollTo(0,0)}
+function searchApp(q){q=q.toLowerCase();
+if(q.includes('calm')||q.includes('sleep'))go('calm');else if(q.includes('mood'))go('mood');
+else if(q.includes('buddy'))go('buddy');else if(q.includes('quran'))go('quran');else go('home')}
+function preview(i){go('calm');playSound(i)}
+function nightCalm(){document.body.classList.toggle('night');drawer.classList.remove('open');overlay.classList.remove('show')}
+function setStatus(t){nowStatus.innerText='Status: '+t;nowStatus.className=t==='PLAYING'?'playing':'status';
+sounds.forEach((s,i)=>{let e=document.getElementById('st'+i);
+e.innerText='Status: '+(i===current?t:'Stopped');
+e.className=(i===current&&t==='PLAYING')?'playing':'status'})}
+function playSound(i){stopAudio();current=i;const s=sounds[i];
+ctx=new(window.AudioContext||window.webkitAudioContext)();
+gain=ctx.createGain();gain.gain.value=volume/100*.22;gain.connect(ctx.destination);
+let filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=s.freq;filter.connect(gain);
+if(s.type==='tone'){source=ctx.createOscillator();source.frequency.value=s.freq;source.connect(gain)}
+else{let b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0);
+for(let n=0;n<d.length;n++)d[n]=Math.random()*2-1;
+source=ctx.createBufferSource();source.buffer=b;source.loop=true;source.connect(filter);
+if(s.type==='ocean'){lfo=ctx.createOscillator();let lg=ctx.createGain();lfo.frequency.value=.15;
+lg.gain.value=.1;lfo.connect(lg);lg.connect(gain.gain);lfo.start()}}
+source.start();nowName.innerText=s.emoji+' '+s.name;setStatus('PLAYING')}
+function stopAudio(){try{source&&source.stop()}catch(e){}try{lfo&&lfo.stop()}catch(e){}
+if(ctx)ctx.close();ctx=source=lfo=null}
+function pauseSound(){if(ctx&&ctx.state==='running'){ctx.suspend();setStatus('Paused')}}
+function resumeSound(){if(ctx&&ctx.state==='suspended'){ctx.resume();setStatus('PLAYING')}else if(!ctx)playSound(current)}
+function stopSound(){stopAudio();setStatus('Stopped')}
+function changeVol(d){volume=Math.max(0,Math.min(100,volume+d));volText.innerText=volume+'%';
+document.querySelectorAll('.volMirror').forEach(e=>e.innerText=volume+'%');
+if(gain)gain.gain.value=volume/100*.22}
+function setTimer(min,btn){document.querySelectorAll('.timerBtn').forEach(b=>b.classList.remove('selected'));
+btn.classList.add('selected');clearInterval(timerInt);
+if(!min){timerText.innerText='No timer set';return}
+if(!ctx)playSound(current);timerEnd=Date.now()+min*60*1000;
+function tick(){let left=Math.max(0,timerEnd-Date.now());
+let mm=Math.floor(left/60000),ss=String(Math.floor(left%60000/1000)).padStart(2,'0');
+timerText.innerText='Timer set: '+min+' min • '+mm+':'+ss+' left';
+if(left<=0){clearInterval(timerInt);stopSound();timerText.innerText='Sleep timer finished'}}
+tick();timerInt=setInterval(tick,500)}
+function setMood(m){const d={
+Happy:['Alhamdulillah, you are feeling happy today.','لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ','If you are grateful, I will surely increase you in favour. (14:7)','"Gratitude turns what we have into enough."'],
+Sad:['It is okay to feel sad. Allah is with you.','إِنَّ مَعَ الْعُسْرِ يُسْرًا','Indeed, with hardship comes ease. (94:6)','"This too shall pass. Brighter days are coming."'],
+Anxious:['Take a deep breath. Your heart will find rest.','أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ','Verily, in the remembrance of Allah do hearts find rest. (13:28)','"Breathe in calm, breathe out worry."'],
+Calm:['MashaAllah, you are feeling calm and peaceful.','وَقُل رَّبِّ زِدْنِي عِلْمًا','And say, My Lord, increase me in knowledge. (20:114)','"Peace begins with a single deep breath."']}[m];
+moodResult.style.display='block';moodText.innerText='Your mood today: '+m+' - '+d[0];
+moodAyat.innerText=d[1];moodEnglish.innerText=d[2];moodQuote.innerText=d[3];
+localStorage.setItem('mood',m)}
+let entries=JSON.parse(localStorage.getItem('entries')||'[]');
+function drawEntries(){past.innerHTML=entries.length?entries.map((e,i)=>
+`<div class="card"><b>Today • Private reflection</b><p>${e}</p>
+<button class="chip" onclick="editEntry(${i})">✏️ Edit</button>
+<button class="chip" onclick="deleteEntry(${i})">🗑️ Delete</button></div>`).join('')
+:'<p class="sub">No entries yet.</p>'}
+function saveEntry(){let t=entry.value.trim();if(!t){msg.innerText='Please write something first.';return}
+entries.unshift(t);localStorage.setItem('entries',JSON.stringify(entries));
+entry.value='';msg.innerText='✓ Entry saved successfully';drawEntries()}
+function editEntry(i){entry.value=entries[i];entries.splice(i,1);
+localStorage.setItem('entries',JSON.stringify(entries));drawEntries();scrollTo(0,0)}
+function deleteEntry(i){if(confirm('Delete this entry? This cannot be undone.')){
+entries.splice(i,1);localStorage.setItem('entries',JSON.stringify(entries));drawEntries();
+msg.innerText='Entry deleted.'}}
+
+let lastTopic='';
+function addBubble(text,mine){
+let div=document.createElement('div');
+div.className='bubble '+(mine?'myBubble':'buddyBubble');
+div.innerText=text;chatBox.appendChild(div);
+chatBox.scrollTop=chatBox.scrollHeight;return div;
+}
+addBubble('Assalamualaikum 🌙 I am your Anonymous Buddy. No name, no judgement, just a proper conversation. How are you feeling today?',false);
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function buddyReplyFor(raw){
+let t=raw.toLowerCase();
+if(t.includes('sad')||t.includes('cry')||t.includes('udaas')||t.includes('down')){lastTopic='sad';
+return pick(['I am really sorry you are feeling sad today. Did something happen, or is it just one of those heavy days?',
+'Thank you for telling me honestly. When did this sadness start, today or has it been a few days?',
+'I hear you. I am here with you. What is hurting the most right now?']);}
+if(t.includes('anxious')||t.includes('anxiety')||t.includes('stress')||t.includes('worry')||t.includes('pareshan')){lastTopic='anxious';
+return pick(['Okay, let us slow down together. Breathe in slowly... and out. What is the one thought that keeps coming back?',
+'Is it about studies, family, work, or something else?',
+'You are safe here. What would make you feel even a little calmer right now?']);}
+if(t.includes('sleep')||t.includes('tired')||t.includes('neend')||t.includes('awake')){lastTopic='sleep';
+return pick(['Is your mind racing with thoughts, or is your body just not tired?',
+'Try Rain sound with the 20 minute timer. Shall I stay and talk softly until you feel sleepy?',
+'How many nights has your sleep been like this?']);}
+if(t.includes('happy')||t.includes('good')||t.includes('fine')||t.includes('khush')||t.includes('better')){
+return pick(['Alhamdulillah, that made me smile. What was the best small moment of your day?',
+'I am glad you are feeling better. What helped you today?']);}
+if(t.includes('alone')||t.includes('lonely')||t.includes('akela')){lastTopic='lonely';
+return 'You are not alone in this moment, I am right here. Do you feel lonely even when people are around?';}
+if(t.includes('family')||t.includes('mother')||t.includes('father')||t.includes('home')){
+return 'Family matters touch the heart the deepest. Do you want to tell me what happened at home? I will just listen first.';}
+if(t.includes('study')||t.includes('exam')||t.includes('work')||t.includes('job')){
+return 'That pressure is real. Which part is hardest right now, the workload or the fear of result?';}
+if(t.includes('thank')||t.includes('shukriya'))return 'You are most welcome. Is there anything else on your heart?';
+if(t.includes('bye')||t.includes('allah hafiz'))return 'Allah Hafiz 🌙 Take care of yourself. I will be here whenever you want to talk again.';
+if(t.includes('assalam')||t.includes('hello')||t==='hi')return 'Wa alaikum assalam. How has your day honestly been, good, okay, or heavy?';
+if(t.includes('just want to talk')||t.includes('just talk'))return 'Of course, we can just talk. Tell me one small thing about your day, anything at all.';
+if(lastTopic==='sad')return pick(['I am listening. Are you keeping it inside, or did you tell anyone?',
+'That sounds really hard. Do you want comfort right now, or help thinking of a small next step?']);
+if(lastTopic==='anxious')return 'Let us take it one small piece at a time. What is the very next small thing you have to do?';
+if(lastTopic==='sleep')return 'Shall we try a calm sound together, or keep talking a little more first?';
+return pick(['I understand. Tell me a little more, how did that make you feel?',
+'I am here and listening. What happened after that?',
+'Thank you for sharing that. Do you feel a little lighter after saying it?']);
+}
+function sendChat(){
+let t=chatText.value.trim();if(!t)return;
+addBubble(t,true);chatText.value='';
+let typing=addBubble('Buddy is typing...',false);
+setTimeout(()=>{typing.innerText=buddyReplyFor(t);chatBox.scrollTop=chatBox.scrollHeight},1000);
+}
+function quickChat(t){chatText.value=t;sendChat()}
+drawEntries();
+</script></body></html>
